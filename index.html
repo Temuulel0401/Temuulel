@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Миний Хувийн Сайт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #7c6fff;
+    --accent2: #ff6b6b;
+    --accent3: #6bffb8;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --glow: rgba(124, 111, 255, 0.15);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Mono', monospace;
+    --font-serif: 'Instrument Serif', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    cursor: pointer;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    color: var(--text);
+    background: var(--surface2);
+  }
+
+  .nav-btn.active {
+    color: var(--accent);
+    border: 1px solid rgba(124,111,255,0.3);
+  }
+
+  /* PAGES */
+  .page {
+    display: none;
+    padding-top: 72px;
+    min-height: 100vh;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HERO */
+  .hero {
+    min-height: calc(100vh - 72px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 80px;
+    gap: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,111,255,0.08), transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-label::before {
+    content: '';
+    width: 30px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+
+  .hero-name span {
+    display: block;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.9em;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-title {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-bio {
+    font-size: 15px;
+    line-height: 1.8;
+    color: rgba(232,232,240,0.7);
+    max-width: 480px;
+    margin-bottom: 40px;
+    font-family: var(--font-body);
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #9585ff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(124,111,255,0.3);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .btn-danger {
+    background: rgba(255,107,107,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(255,107,107,0.3);
+  }
+
+  .btn-danger:hover { background: rgba(255,107,107,0.25); }
+
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+  .btn-xs { padding: 5px 10px; font-size: 11px; }
+
+  /* HERO VISUAL */
+  .hero-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .stat-card:hover { transform: translateY(-4px); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--glow), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .stat-card.span2 { grid-column: span 2; }
+
+  /* SKILLS */
+  .skills-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .skill-tag {
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+    cursor: default;
+    font-family: var(--font-body);
+  }
+
+  .skill-tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(124,111,255,0.05);
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 60px 80px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .section-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-body);
+  }
+
+  /* PROJECT CARDS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;left: -50%;
+    width: 200%;height: 200%;
+    background: radial-gradient(circle, rgba(124,111,255,0.04), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .project-card:hover { border-color: rgba(124,111,255,0.4); transform: translateY(-4px); }
+  .project-card:hover::after { opacity: 1; }
+
+  .project-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(124,111,255,0.1);
+    border: 1px solid rgba(124,111,255,0.2);
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .project-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+
+  .project-desc {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .project-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .project-techs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tech-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* FILE MANAGER */
+  .file-manager {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 72px);
+  }
+
+  .file-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    position: sticky;
+    top: 72px;
+    height: calc(100vh - 72px);
+    overflow-y: auto;
+  }
+
+  .file-sidebar-title {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 12px;
+  }
+
+  .folder-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .folder-item:hover, .folder-item.active {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .folder-item.active { color: var(--accent); }
+
+  .folder-count {
+    margin-left: auto;
+    font-size: 10px;
+    padding: 2px 6px;
+    background: var(--surface2);
+    border-radius: 10px;
+    color: var(--muted);
+  }
+
+  .file-main {
+    padding: 28px 32px;
+  }
+
+  .file-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--muted); }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 60px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(124,111,255,0.03);
+  }
+
+  .upload-zone.dragover {
+    transform: scale(1.01);
+    box-shadow: 0 0 0 4px rgba(124,111,255,0.1);
+  }
+
+  .upload-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .upload-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .upload-sub { color: var(--muted); font-size: 13px; }
+
+  #fileInput { display: none; }
+
+  /* FILES GRID */
+  .files-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+
+  .files-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .file-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .file-card:hover {
+    border-color: rgba(124,111,255,0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .file-card.selected { border-color: var(--accent); background: rgba(124,111,255,0.05); }
+
+  .file-preview {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+    font-size: 2.5rem;
+    overflow: hidden;
+  }
+
+  .file-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .file-info {
+    padding: 12px;
+  }
+
+  .file-name {
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .file-size {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .file-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .file-card:hover .file-actions { opacity: 1; }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+
+  .icon-btn-ghost { background: rgba(10,10,15,0.8); color: var(--text); }
+  .icon-btn-ghost:hover { background: var(--surface); }
+  .icon-btn-red { background: rgba(255,107,107,0.8); color: white; }
+  .icon-btn-red:hover { background: var(--accent2); }
+
+  .file-checkbox {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+
+  .file-card:hover .file-checkbox,
+  .file-checkbox:checked { opacity: 1; }
+
+  /* NOTES */
+  .notes-page { padding: 32px 80px; }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .note-card {
+    border-radius: 16px;
+    padding: 22px;
+    cursor: pointer;
+    transition: all 0.25s;
+    border: 1px solid transparent;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .note-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+
+  .note-pinned {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 14px;
+  }
+
+  .note-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: rgba(0,0,0,0.8);
+  }
+
+  .note-content {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(0,0,0,0.6);
+    flex: 1;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+  }
+
+  .note-date {
+    font-size: 10px;
+    color: rgba(0,0,0,0.4);
+    margin-top: 12px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .modal-lg { max-width: 800px; }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+    letter-spacing: -0.5px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--accent);
+  }
+
+  .form-textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+
+  .form-select option { background: var(--surface2); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* SETTINGS PAGE */
+  .settings-page { padding: 40px 80px; }
+
+  .settings-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .settings-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* TOASTS */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 13px;
+    animation: slideUp 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    min-width: 240px;
+  }
+
+  .toast.success { border-left: 3px solid var(--accent3); }
+  .toast.error { border-left: 3px solid var(--accent2); }
+  .toast.info { border-left: 3px solid var(--accent); }
+
+  @keyframes slideUp {
+    from { opacity:0; transform: translateY(16px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  /* VIEW TOGGLE */
+  .view-toggle {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .view-btn {
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .view-btn.active { background: var(--surface2); color: var(--accent); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 3rem; margin-bottom: 16px; }
+  .empty-title { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+
+  /* FILE LIST VIEW */
+  .file-list-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+
+  .file-list-item:hover { border-color: rgba(124,111,255,0.3); background: var(--surface2); }
+
+  .file-list-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+  .file-list-info { flex: 1; min-width: 0; }
+
+  .file-list-name {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+
+  .file-list-meta { font-size: 11px; color: var(--muted); }
+
+  .file-list-actions { display: flex; gap: 6px; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* Color palette for notes */
+  .color-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s;
+  }
+  .color-swatch:hover { transform: scale(1.15); }
+  .color-swatch.selected { border-color: var(--text); }
+
+  /* SELECTION BAR */
+  .selection-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 200;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    animation: slideUp 0.3s ease;
+  }
+
+  .selection-info { font-size: 13px; color: var(--muted); }
+  .selection-count { color: var(--accent); font-weight: 600; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* IMAGE VIEWER */
+  .img-viewer {
+    max-width: 90vw;
+    max-height: 80vh;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .position-relative { position: relative; }
+
+  /* Experience timeline */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 1px;
+    background: var(--border);
+  }
+  .timeline-item { position: relative; margin-bottom: 28px; }
+  .timeline-dot {
+    position: absolute;
+    left: -28px; top: 6px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,111,255,0.2);
+  }
+  .timeline-period { font-size: 11px; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 4px; }
+  .timeline-role { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+  .timeline-company { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .timeline-desc { color: rgba(232,232,240,0.6); font-size: 13px; line-height: 1.6; }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 40px; }
+    .hero-visual { display: none; }
+    .section { padding: 40px; }
+    .settings-page, .notes-page { padding: 24px 20px; }
+    .file-manager { grid-template-columns: 1fr; }
+    .file-sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo" onclick="showPage('home')">⬡ Portfolio</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('home')" id="nav-home">Нүүр</button>
+    <button class="nav-btn" onclick="showPage('files')" id="nav-files">📁 Файлууд</button>
+    <button class="nav-btn" onclick="showPage('notes')" id="nav-notes">📝 Тэмдэглэл</button>
+    <button class="nav-btn" onclick="showPage('settings')" id="nav-settings">⚙ Тохиргоо</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-label">Хувийн Сайт</div>
+      <h1 class="hero-name" id="display-name" onclick="showPage('settings')">
+        Миний Нэр
+        <span id="display-title">Тэмүүлэл
+      </h1>
+      <p class="hero-bio" id="display-bio">Тэмүүлэл гэдэг миний нэр юм энэ веб д би өөрийн хийж байсан ажлуудаа оруулах болно оо!</p>
+      <div class="skills-bar" id="display-skills"></div>
+      <div class="hero-actions" style="margin-top:32px">
+        <button class="btn btn-primary" onclick="showModal('addProject')">+ Төсөл нэмэх</button>
+        <a class="btn btn-ghost" id="link-github" href="#" target="_blank">GitHub ↗</a>
+        <a class="btn btn-ghost" id="link-linkedin" href="#" target="_blank">LinkedIn ↗</a>
+      </div>
+    </div>
+    <div class="hero-visual" id="hero-stats">
+      <div class="stat-card">
+        <div class="stat-number" id="stat-projects">0</div>
+        <div class="stat-label">Төслүүд</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-files">0</div>
+        <div class="stat-label">Файлууд</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-notes">0</div>
+        <div class="stat-label">Тэмдэглэл</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-skills">0</div>
+        <div class="stat-label">Ур чадвар</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="section" id="projects-section">
+    <div class="section-header">
+      <div class="section-title">Төслүүд</div>
+      <div class="section-count" id="proj-count"></div>
+    </div>
+    <div class="projects-grid" id="projects-grid">
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">🚀</div>
+        <div class="empty-title">Одоохондоо төсөл байхгүй</div>
+        <p>+ Төсөл нэмэх товчийг дарна уу</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Туршлага</div>
+      <button class="btn btn-ghost btn-sm" onclick="showModal('addExperience')">+ Нэмэх</button>
+    </div>
+    <div class="timeline" id="experience-timeline">
+      <div class="empty-state" style="padding:40px">
+        <div class="empty-title">Туршлага оруулаагүй байна</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FILES PAGE -->
+<div class="page" id="page-files">
+  <div class="file-manager">
+    <div class="file-sidebar">
+      <div class="file-sidebar-title">Хавтаснууд</div>
+      <div class="folder-item active" onclick="filterFolder('all')" id="folder-all">
+        <span>📂</span> Бүгд
+        <span class="folder-count" id="fc-all">0</span>
+      </div>
+      <div id="folder-list"></div>
+      <hr>
+      <div class="file-sidebar-title" style="margin-top:8px">Шүүлтүүр</div>
+      <div class="folder-item" onclick="filterType('image')">🖼 Зураг</div>
+      <div class="folder-item" onclick="filterType('video')">🎬 Видео</div>
+      <div class="folder-item" onclick="filterType('audio')">🎵 Аудио</div>
+      <div class="folder-item" onclick="filterType('doc')">📄 Баримт</div>
+    </div>
+    <div class="file-main">
+      <!-- UPLOAD ZONE -->
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <span class="upload-icon">☁</span>
+        <div class="upload-title">Файл чирч оруулах</div>
+        <div class="upload-sub">эсвэл дарж сонгоно уу · Нэг дор 20 файл хүртэл · 50MB хүртэл</div>
+        <div class="progress-bar" id="uploadProgress" style="display:none;margin-top:20px;max-width:300px;margin-left:auto;margin-right:auto">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+      <input type="file" id="fileInput" multiple>
+
+      <!-- TOOLBAR -->
+      <div class="file-toolbar">
+        <input type="text" class="search-box" placeholder="🔍 Файл хайх..." id="fileSearch" oninput="searchFiles()">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('grid')" id="vbGrid">⊞</button>
+          <button class="view-btn" onclick="setView('list')" id="vbList">≡</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="showNewFolderModal()">+ Хавтас</button>
+      </div>
+
+      <!-- FILES -->
+      <div id="filesContainer" class="files-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES PAGE -->
+<div class="page" id="page-notes">
+  <div class="notes-page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div class="section-title" style="font-family:var(--font-display);font-size:2rem;font-weight:800;letter-spacing:-1px">Тэмдэглэлүүд</div>
+      <button class="btn btn-primary" onclick="showModal('addNote')">+ Шинэ тэмдэглэл</button>
+    </div>
+    <input type="text" class="search-box" style="max-width:360px" placeholder="🔍 Тэмдэглэл хайх..." id="noteSearch" oninput="renderNotes()">
+    <div class="notes-grid" id="notes-grid"></div>
+  </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div class="page" id="page-settings">
+  <div class="settings-page">
+    <div class="section-title" style="font-family:var(--font-display);font-size:2rem;font-weight:800;letter-spacing:-1px;margin-bottom:28px">Тохиргоо</div>
+
+    <div class="settings-section">
+      <div class="settings-title">👤 Хувийн мэдээлэл</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Нэр</label>
+          <input class="form-input" id="s-name" placeholder="Таны нэр">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Гарчиг / Мэргэжил</label>
+          <input class="form-input" id="s-title" placeholder="Full Stack Developer">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Товч танилцуулга</label>
+        <textarea class="form-textarea" id="s-bio" placeholder="Өөрийнхөө тухай бичнэ үү..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="s-email" placeholder="email@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">GitHub URL</label>
+          <input class="form-input" id="s-github" placeholder="https://github.com/username">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">LinkedIn URL</label>
+        <input class="form-input" id="s-linkedin" placeholder="https://linkedin.com/in/username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ур чадварууд (таслалаар тусгаарлана)</label>
+        <input class="form-input" id="s-skills" placeholder="JavaScript, Python, React, Node.js">
+      </div>
+      <button class="btn btn-primary" onclick="saveProfile()">💾 Хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modalOverlay" style="display:none"></div>
+
+<!-- Toast -->
+<div class="toast-container" id="toasts"></div>
+<!-- Selection bar -->
+<div class="selection-bar" id="selectionBar" style="display:none">
+  <span class="selection-info"><span class="selection-count" id="selCount">0</span> файл сонгогдлоо</span>
+  <button class="btn btn-ghost btn-sm" onclick="downloadSelected()">⬇ Татах</button>
+  <button class="btn btn-danger btn-sm" onclick="deleteSelected()">🗑 Устгах</button>
+  <button class="btn btn-ghost btn-sm" onclick="clearSelection()">✕</button>
+</div>
+
+<script>
+const API = '';
+let portfolio = {};
+let notes = [];
+let allFiles = [];
+let currentFolder = 'all';
+let currentType = '';
+let currentView = 'grid';
+let selectedFiles = new Set();
+let editingNote = null;
+let editingProject = null;
+
+const NOTE_COLORS = ['#fff9c4','#f8bbd0','#c8e6c9','#b3e5fc','#e1bee7','#ffe0b2','#f0f4c3','#fce4ec'];
+
+// ========== INIT ==========
+async function init() {
+  await loadPortfolio();
+  await loadStats();
+  await loadFiles();
+  await loadNotes();
+  setupFileUpload();
+}
+
+// ========== PAGE NAV ==========
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if (name === 'files') { loadFiles(); loadFolders(); }
+  if (name === 'notes') loadNotes();
+}
+
+// ========== PORTFOLIO ==========
+async function loadPortfolio() {
+  try {
+    const r = await fetch(API+'/api/portfolio');
+    portfolio = await r.json();
+    renderPortfolio();
+  } catch(e) { console.error(e); }
+}
+
+function renderPortfolio() {
+  document.getElementById('display-name').childNodes[0].textContent = portfolio.name || 'Миний Нэр';
+  document.getElementById('display-title').textContent = portfolio.title || '';
+  document.getElementById('display-bio').textContent = portfolio.bio || '';
+  document.getElementById('link-github').href = portfolio.github || '#';
+  document.getElementById('link-linkedin').href = portfolio.linkedin || '#';
+
+  // Skills
+  const sc = document.getElementById('display-skills');
+  sc.innerHTML = (portfolio.skills || []).map(s =>
+    `<span class="skill-tag">${s}</span>`
+  ).join('');
+  document.getElementById('stat-skills').textContent = (portfolio.skills||[]).length;
+
+  // Projects
+  renderProjects();
+  renderExperience();
+
+  // Settings form
+  document.getElementById('s-name').value = portfolio.name || '';
+  document.getElementById('s-title').value = portfolio.title || '';
+  document.getElementById('s-bio').value = portfolio.bio || '';
+  document.getElementById('s-email').value = portfolio.email || '';
+  document.getElementById('s-github').value = portfolio.github || '';
+  document.getElementById('s-linkedin').value = portfolio.linkedin || '';
+  document.getElementById('s-skills').value = (portfolio.skills||[]).join(', ');
+}
+
+function renderProjects() {
+  const grid = document.getElementById('projects-grid');
+  const projects = portfolio.projects || [];
+  document.getElementById('proj-count').textContent = projects.length + ' төсөл';
+  document.getElementById('stat-projects').textContent = projects.length;
+
+  if (!projects.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">🚀</div>
+      <div class="empty-title">Одоохондоо төсөл байхгүй</div>
+      <p>+ Төсөл нэмэх товчийг дарна уу</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = projects.map(p => `
+    <div class="project-card">
+      <div class="project-tag">${p.category || 'Төсөл'}</div>
+      <div class="project-name">${p.name}</div>
+      <div class="project-desc">${p.description || ''}</div>
+      <div class="project-footer">
+        <div class="project-techs">
+          ${(p.technologies||[]).map(t=>`<span class="tech-badge">${t}</span>`).join('')}
+        </div>
+        <div style="display:flex;gap:6px">
+          ${p.url ? `<a class="btn btn-ghost btn-xs" href="${p.url}" target="_blank">↗</a>` : ''}
+          <button class="btn btn-ghost btn-xs" onclick="editProject('${p.id}')">✏</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteProject('${p.id}')">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderExperience() {
+  const el = document.getElementById('experience-timeline');
+  const exp = portfolio.experience || [];
+  if (!exp.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:40px"><div class="empty-title">Туршлага оруулаагүй байна</div></div>`;
+    return;
+  }
+  el.innerHTML = exp.map(e => `
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">${e.period || ''}</div>
+      <div class="timeline-role">${e.role || ''}</div>
+      <div class="timeline-company">${e.company || ''}</div>
+      <div class="timeline-desc">${e.description || ''}</div>
+    </div>
+  `).join('');
+}
+
+async function saveProfile() {
+  const data = {
+    name: document.getElementById('s-name').value,
+    title: document.getElementById('s-title').value,
+    bio: document.getElementById('s-bio').value,
+    email: document.getElementById('s-email').value,
+    github: document.getElementById('s-github').value,
+    linkedin: document.getElementById('s-linkedin').value,
+    skills: document.getElementById('s-skills').value.split(',').map(s=>s.trim()).filter(Boolean)
+  };
+  await fetch(API+'/api/portfolio', { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  await loadPortfolio();
+  toast('Мэдээлэл хадгалагдлаа!', 'success');
+}
+
+// ========== STATS ==========
+async function loadStats() {
+  try {
+    const r = await fetch(API+'/api/stats');
+    const s = await r.json();
+    document.getElementById('stat-files').textContent = s.totalFiles;
+    document.getElementById('stat-notes').textContent = s.totalNotes;
+  } catch(e) {}
+}
+
+// ========== FILES ==========
+async function loadFiles() {
+  try {
+    let url = API+'/api/files';
+    const params = new URLSearchParams();
+    if (currentFolder !== 'all') params.set('folder', currentFolder);
+    if (currentType) params.set('type', currentType);
+    const s = document.getElementById('fileSearch')?.value;
+    if (s) params.set('search', s);
+    if ([...params].length) url += '?' + params;
+    const r = await fetch(url);
+    allFiles = await r.json();
+    renderFiles();
+  } catch(e) { console.error(e); }
+}
+
+async function loadFolders() {
+  try {
+    const r = await fetch(API+'/api/files/folders');
+    const folders = await r.json();
+    const list = document.getElementById('folder-list');
+    const fcAll = document.getElementById('fc-all');
+    const total = folders.reduce((s,f)=>s+f.count,0);
+    fcAll.textContent = total;
+    list.innerHTML = folders.map(f => `
+      <div class="folder-item ${currentFolder===f.name?'active':''}" onclick="filterFolder('${f.name}')">
+        <span>📁</span> ${f.name}
+        <span class="folder-count">${f.count}</span>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+function filterFolder(name) {
+  currentFolder = name;
+  currentType = '';
+  document.querySelectorAll('.folder-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('folder-all')?.classList.toggle('active', name==='all');
+  loadFiles();
+  loadFolders();
+}
+
+function filterType(t) {
+  currentType = t;
+  currentFolder = 'all';
+  loadFiles();
+}
+
+function searchFiles() { loadFiles(); }
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('vbGrid').classList.toggle('active', v==='grid');
+  document.getElementById('vbList').classList.toggle('active', v==='list');
+  renderFiles();
+}
+
+function getFileIcon(mime) {
+  if (mime.startsWith('image/')) return '🖼';
+  if (mime.startsWith('video/')) return '🎬';
+  if (mime.startsWith('audio/')) return '🎵';
+  if (mime.includes('pdf')) return '📕';
+  if (mime.includes('word') || mime.includes('document')) return '📝';
+  if (mime.includes('sheet') || mime.includes('excel') || mime.includes('csv')) return '📊';
+  if (mime.includes('zip') || mime.includes('archive')) return '📦';
+  if (mime.includes('code') || mime.includes('javascript') || mime.includes('python')) return '💻';
+  return '📄';
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+function renderFiles() {
+  const c = document.getElementById('filesContainer');
+  if (!allFiles.length) {
+    c.innerHTML = `<div class="empty-state"><div class="empty-icon">📁</div><div class="empty-title">Файл байхгүй байна</div><p>Файл чирч оруулна уу</p></div>`;
+    return;
+  }
+  if (currentView === 'list') {
+    c.className = 'files-list';
+    c.innerHTML = allFiles.map(f => `
+      <div class="file-list-item" onclick="toggleSelect('${f.id}')">
+        <input type="checkbox" class="file-checkbox" ${selectedFiles.has(f.id)?'checked':''} onchange="toggleSelect('${f.id}')" onclick="event.stopPropagation()">
+        <div class="file-list-icon">${f.mimetype.startsWith('image/')?`<img src="${f.path}" style="width:40px;height:40px;object-fit:cover;border-radius:6px">`:getFileIcon(f.mimetype)}</div>
+        <div class="file-list-info">
+          <div class="file-list-name">${f.originalName}</div>
+          <div class="file-list-meta">${formatBytes(f.size)} · ${f.folder} · ${new Date(f.uploadedAt).toLocaleDateString('mn')}</div>
+        </div>
+        <div class="file-list-actions">
+          <a href="${f.path}" download="${f.originalName}" class="icon-btn icon-btn-ghost" onclick="event.stopPropagation()" title="Татах">⬇</a>
+          <button class="icon-btn icon-btn-red" onclick="event.stopPropagation();deleteFile('${f.id}')" title="Устгах">🗑</button>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    c.className = 'files-grid';
+    c.innerHTML = allFiles.map(f => `
+      <div class="file-card ${selectedFiles.has(f.id)?'selected':''}" onclick="handleFileClick('${f.id}','${f.mimetype}','${f.path}','${f.originalName}')">
+        <input type="checkbox" class="file-checkbox" ${selectedFiles.has(f.id)?'checked':''} onchange="toggleSelect('${f.id}')" onclick="event.stopPropagation()">
+        <div class="file-preview">
+          ${f.mimetype.startsWith('image/') ? `<img src="${f.path}" loading="lazy">` : `<span>${getFileIcon(f.mimetype)}</span>`}
+        </div>
+        <div class="file-info">
+          <div class="file-name">${f.originalName}</div>
+          <div class="file-size">${formatBytes(f.size)}</div>
+        </div>
+        <div class="file-actions">
+          <a href="${f.path}" download="${f.originalName}" class="icon-btn icon-btn-ghost" onclick="event.stopPropagation()" title="Татах">⬇</a>
+          <button class="icon-btn icon-btn-red" onclick="event.stopPropagation();deleteFile('${f.id}')" title="Устгах">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  updateSelectionBar();
+}
+
+function handleFileClick(id, mimetype, path, name) {
+  if (selectedFiles.size > 0) { toggleSelect(id); return; }
+  if (mimetype.startsWith('image/')) {
+    showImageViewer(path, name);
+  } else if (mimetype.startsWith('video/')) {
+    showVideoViewer(path, name);
+  } else {
+    window.open(path, '_blank');
+  }
+}
+
+function toggleSelect(id) {
+  if (selectedFiles.has(id)) selectedFiles.delete(id);
+  else selectedFiles.add(id);
+  renderFiles();
+}
+
+function clearSelection() { selectedFiles.clear(); renderFiles(); }
+
+function updateSelectionBar() {
+  const bar = document.getElementById('selectionBar');
+  const cnt = document.getElementById('selCount');
+  if (selectedFiles.size > 0) {
+    bar.style.display = 'flex';
+    cnt.textContent = selectedFiles.size;
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+async function deleteFile(id) {
+  if (!confirm('Энэ файлыг устгах уу?')) return;
+  await fetch(API+'/api/files/'+id, { method:'DELETE' });
+  toast('Файл устгагдлаа', 'success');
+  loadFiles();
+  loadFolders();
+  loadStats();
+}
+
+async function deleteSelected() {
+  if (!confirm(selectedFiles.size + ' файлыг устгах уу?')) return;
+  for (const id of selectedFiles) {
+    await fetch(API+'/api/files/'+id, { method:'DELETE' });
+  }
+  selectedFiles.clear();
+  toast('Файлууд устгагдлаа', 'success');
+  loadFiles(); loadFolders(); loadStats();
+}
+
+async function downloadSelected() {
+  const ids = [...selectedFiles];
+  if (!ids.length) return;
+  const r = await fetch(API+'/api/files/download-zip', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ids})
+  });
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'files.zip';
+  a.click();
+}
+
+// Upload
+function setupFileUpload() {
+  const zone = document.getElementById('uploadZone');
+  const input = document.getElementById('fileInput');
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    uploadFiles(e.dataTransfer.files);
+  });
+  input.addEventListener('change', e => uploadFiles(e.target.files));
+}
+
+async function uploadFiles(files) {
+  if (!files.length) return;
+  const folder = prompt('Хавтасны нэр оруулна уу (хоосон = general):', 'general') || 'general';
+  const zone = document.getElementById('uploadZone');
+  const prog = document.getElementById('uploadProgress');
+  const fill = document.getElementById('progressFill');
+
+  prog.style.display = 'block';
+  const formData = new FormData();
+  [...files].forEach(f => formData.append('files', f));
+  formData.append('folder', folder);
+
+  const xhr = new XMLHttpRequest();
+  xhr.upload.onprogress = e => {
+    if (e.lengthComputable) fill.style.width = (e.loaded/e.total*100)+'%';
+  };
+  xhr.onload = () => {
+    prog.style.display = 'none';
+    fill.style.width = '0%';
+    toast(`${files.length} файл амжилттай орлоо!`, 'success');
+    loadFiles(); loadFolders(); loadStats();
+    document.getElementById('fileInput').value = '';
+  };
+  xhr.onerror = () => { toast('Upload алдаа гарлаа', 'error'); prog.style.display='none'; };
+  xhr.open('POST', API+'/api/files/upload');
+  xhr.send(formData);
+}
+
+function showNewFolderModal() {
+  const name = prompt('Шинэ хавтасны нэр:');
+  if (name) { currentFolder = name; toast('Хавтас бэлэн. Файл оруулахад автоматаар үүснэ.', 'info'); }
+}
+
+// ========== NOTES ==========
+async function loadNotes() {
+  try {
+    const r = await fetch(API+'/api/notes');
+    notes = await r.json();
+    renderNotes();
+    document.getElementById('stat-notes').textContent = notes.length;
+  } catch(e) {}
+}
+
+function renderNotes() {
+  const search = document.getElementById('noteSearch')?.value?.toLowerCase() || '';
+  const grid = document.getElementById('notes-grid');
+  let filtered = notes;
+  if (search) filtered = notes.filter(n =>
+    n.title.toLowerCase().includes(search) || n.content.toLowerCase().includes(search)
+  );
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📝</div><div class="empty-title">Тэмдэглэл байхгүй</div></div>`;
+    return;
+  }
+  // Pinned first
+  const sorted = [...filtered].sort((a,b)=>b.pinned-a.pinned);
+  grid.innerHTML = sorted.map(n => `
+    <div class="note-card" style="background:${n.color||'#fff9c4'}" onclick="editNote('${n.id}')">
+      ${n.pinned?`<div class="note-pinned">📌</div>`:''}
+      <div class="note-title">${n.title}</div>
+      <div class="note-content">${n.content}</div>
+      <div class="note-date">${new Date(n.updatedAt).toLocaleDateString('mn')}</div>
+    </div>
+  `).join('');
+}
+
+// ========== MODALS ==========
+function showModal(type) {
+  const overlay = document.getElementById('modalOverlay');
+  overlay.style.display = 'flex';
+  overlay.className = 'modal-overlay';
+  overlay.onclick = e => { if(e.target===overlay) closeModal(); };
+
+  if (type === 'addProject') {
+    overlay.innerHTML = `
+      <div class="modal">
+        <div class="modal-title">${editingProject ? 'Төсөл засах' : '+ Шинэ Төсөл'}</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Нэр *</label>
+            <input class="form-input" id="m-pname" placeholder="Төслийн нэр" value="${editingProject?.name||''}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ангилал</label>
+            <input class="form-input" id="m-pcat" placeholder="Web App, Mobile..." value="${editingProject?.category||''}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Тайлбар</label>
+          <textarea class="form-textarea" id="m-pdesc" placeholder="Төслийн тухай...">${editingProject?.description||''}</textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">URL (холбоос)</label>
+            <input class="form-input" id="m-purl" placeholder="https://..." value="${editingProject?.url||''}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Технологиуд (таслалаар)</label>
+            <input class="form-input" id="m-ptech" placeholder="React, Node.js..." value="${(editingProject?.technologies||[]).join(', ')}">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Цуцлах</button>
+          <button class="btn btn-primary" onclick="saveProject()">💾 Хадгалах</button>
+        </div>
+      </div>`;
+  }
+
+  if (type === 'addNote') {
+    const n = editingNote;
+    overlay.innerHTML = `
+      <div class="modal">
+        <div class="modal-title">${n ? 'Тэмдэглэл засах' : '+ Шинэ Тэмдэглэл'}</div>
+        <div class="form-group">
+          <label class="form-label">Гарчиг</label>
+          <input class="form-input" id="m-ntitle" placeholder="Гарчиг..." value="${n?.title||''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Агуулга</label>
+          <textarea class="form-textarea" style="min-height:200px" id="m-ncontent" placeholder="Тэмдэглэлийн агуулга...">${n?.content||''}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Өнгө</label>
+          <div class="color-picker" id="colorPicker">
+            ${NOTE_COLORS.map(c=>`<div class="color-swatch ${(n?.color||NOTE_COLORS[0])===c?'selected':''}" style="background:${c}" onclick="selectColor('${c}')" data-color="${c}"></div>`).join('')}
+          </div>
+        </div>
+        <div class="modal-footer">
+          ${n?`<button class="btn btn-danger btn-sm" onclick="deleteNote('${n.id}')">🗑 Устгах</button>`:''}
+          <button class="btn btn-ghost" onclick="${n?'togglePin(\''+n.id+'\')':'closeModal()'}">${n?(n.pinned?'📌 Тулгасан':'📌 Тулгах'):'Цуцлах'}</button>
+          <button class="btn btn-ghost" onclick="closeModal()">Цуцлах</button>
+          <button class="btn btn-primary" onclick="saveNote()">💾 Хадгалах</button>
+        </div>
+      </div>`;
+    window._selectedNoteColor = n?.color || NOTE_COLORS[0];
+  }
+
+  if (type === 'addExperience') {
+    overlay.innerHTML = `
+      <div class="modal">
+        <div class="modal-title">+ Туршлага нэмэх</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Үүрэг / Ажлын байр</label>
+            <input class="form-input" id="m-erole" placeholder="Full Stack Developer">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Байгууллага</label>
+            <input class="form-input" id="m-ecompany" placeholder="Компанийн нэр">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Хугацаа</label>
+          <input class="form-input" id="m-eperiod" placeholder="2022 - 2024">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Тайлбар</label>
+          <textarea class="form-textarea" id="m-edesc" placeholder="Ажлын тухай..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Цуцлах</button>
+          <button class="btn btn-primary" onclick="saveExperience()">💾 Хадгалах</button>
+        </div>
+      </div>`;
+  }
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').style.display = 'none';
+  editingNote = null;
+  editingProject = null;
+}
+
+function selectColor(c) {
+  window._selectedNoteColor = c;
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.toggle('selected', s.dataset.color===c));
+}
+
+// ========== PROJECTS ==========
+async function saveProject() {
+  const data = {
+    name: document.getElementById('m-pname').value,
+    category: document.getElementById('m-pcat').value,
+    description: document.getElementById('m-pdesc').value,
+    url: document.getElementById('m-purl').value,
+    technologies: document.getElementById('m-ptech').value.split(',').map(s=>s.trim()).filter(Boolean)
+  };
+  if (!data.name) return toast('Нэр оруулна уу!', 'error');
+  if (editingProject) {
+    await fetch(API+'/api/projects/'+editingProject.id, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    toast('Төсөл шинэчлэгдлаа', 'success');
+  } else {
+    await fetch(API+'/api/projects', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    toast('Төсөл нэмэгдлаа!', 'success');
+  }
+  closeModal();
+  await loadPortfolio();
+}
+
+function editProject(id) {
+  editingProject = (portfolio.projects||[]).find(p=>p.id===id);
+  showModal('addProject');
+}
+
+async function deleteProject(id) {
+  if (!confirm('Энэ төслийг устгах уу?')) return;
+  await fetch(API+'/api/projects/'+id, { method:'DELETE' });
+  toast('Төсөл устгагдлаа', 'success');
+  loadPortfolio();
+}
+
+// ========== NOTES ==========
+async function saveNote() {
+  const data = {
+    title: document.getElementById('m-ntitle').value || 'Untitled',
+    content: document.getElementById('m-ncontent').value,
+    color: window._selectedNoteColor || NOTE_COLORS[0]
+  };
+  if (editingNote) {
+    await fetch(API+'/api/notes/'+editingNote.id, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    toast('Тэмдэглэл шинэчлэгдлаа', 'success');
+  } else {
+    await fetch(API+'/api/notes', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    toast('Тэмдэглэл нэмэгдлаа!', 'success');
+  }
+  closeModal();
+  loadNotes();
+  loadStats();
+}
+
+function editNote(id) {
+  editingNote = notes.find(n=>n.id===id);
+  showModal('addNote');
+}
+
+async function deleteNote(id) {
+  await fetch(API+'/api/notes/'+id, { method:'DELETE' });
+  closeModal();
+  toast('Тэмдэглэл устгагдлаа', 'success');
+  loadNotes(); loadStats();
+}
+
+async function togglePin(id) {
+  const note = notes.find(n=>n.id===id);
+  if (!note) return;
+  await fetch(API+'/api/notes/'+id, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pinned:!note.pinned}) });
+  closeModal();
+  loadNotes();
+}
+
+// ========== EXPERIENCE ==========
+async function saveExperience() {
+  const exp = {
+    id: Date.now().toString(),
+    role: document.getElementById('m-erole').value,
+    company: document.getElementById('m-ecompany').value,
+    period: document.getElementById('m-eperiod').value,
+    description: document.getElementById('m-edesc').value
+  };
+  const current = fs_readPortfolio();
+  const data = { experience: [...(portfolio.experience||[]), exp] };
+  await fetch(API+'/api/portfolio', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+  closeModal();
+  toast('Туршлага нэмэгдлаа!', 'success');
+  loadPortfolio();
+}
+
+function fs_readPortfolio() { return portfolio; }
+
+// ========== IMAGE VIEWER ==========
+function showImageViewer(src, name) {
+  const overlay = document.getElementById('modalOverlay');
+  overlay.style.display = 'flex';
+  overlay.className = 'modal-overlay';
+  overlay.onclick = e => { if(e.target===overlay) closeModal(); };
+  overlay.innerHTML = `
+    <div style="position:relative;text-align:center">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <img src="${src}" class="img-viewer" alt="${name}">
+      <div style="color:var(--muted);font-size:12px;margin-top:10px">${name}</div>
+      <a href="${src}" download="${name}" class="btn btn-ghost btn-sm" style="margin-top:10px;display:inline-flex">⬇ Татах</a>
+    </div>`;
+}
+
+function showVideoViewer(src, name) {
+  const overlay = document.getElementById('modalOverlay');
+  overlay.style.display = 'flex';
+  overlay.className = 'modal-overlay';
+  overlay.onclick = e => { if(e.target===overlay) closeModal(); };
+  overlay.innerHTML = `
+    <div style="position:relative;max-width:90vw">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <video controls style="max-width:90vw;max-height:80vh;border-radius:12px">
+        <source src="${src}">
+      </video>
+      <div style="color:var(--muted);font-size:12px;margin-top:10px">${name}</div>
+    </div>`;
+}
+
+// ========== TOAST ==========
+function toast(msg, type='info') {
+  const c = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  el.innerHTML = `<span>${icons[type]||'💬'}</span> ${msg}`;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ========== START ==========
+init();
+</script>
+</body>
+</html>
